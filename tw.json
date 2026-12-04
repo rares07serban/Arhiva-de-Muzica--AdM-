@@ -1,9 +1,7 @@
-{
+﻿{
   "resource": "piese",
   "title": "title",
   "done": "done",
-  "sample": {
-    "genre": "Rock",
-    "audioFormat": "MP3"
-  }
+  "sample": { "genre": "Rock", "audioFormat": "MP3", "categorie_id": 1 },
+  "categories": "categorii"
 }
