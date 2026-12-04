@@ -1,21 +1,31 @@
-import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
-import { fetchPiesa } from "../api.js";
+﻿import { useEffect, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import PiesaForm from "../components/PiesaForm.jsx";
+import {
+  deletePiesa,
+  fetchCategorii,
+  fetchPiesa,
+  updatePiesa
+} from "../api.js";
 import styles from "./PiesaDetaliuPage.module.css";
 
 export default function PiesaDetaliuPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [piesa, setPiesa] = useState(null);
+  const [categorii, setCategorii] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [editare, setEditare] = useState(false);
 
   useEffect(() => {
     let ignore = false;
 
-    fetchPiesa(id)
-      .then((data) => {
+    Promise.all([fetchPiesa(id), fetchCategorii()])
+      .then(([datePiesa, dateCategorii]) => {
         if (!ignore) {
-          setPiesa(data);
+          setPiesa(datePiesa);
+          setCategorii(dateCategorii);
           setError(null);
         }
       })
@@ -31,15 +41,31 @@ export default function PiesaDetaliuPage() {
     };
   }, [id]);
 
+  async function handleSave(modificari) {
+    const actualizata = await updatePiesa(piesa.id, modificari);
+    setPiesa(actualizata);
+    setEditare(false);
+  }
+
+  async function handleDelete() {
+    if (!window.confirm(`Ștergi „${piesa.title}”?`)) return;
+    try {
+      await deletePiesa(piesa.id);
+      navigate("/");
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
   if (loading) {
     return (
       <p className="info" data-testid="loading">
-        Se încarcă detaliile piesei...
+        Se încarcă...
       </p>
     );
   }
 
-  if (error) {
+  if (error && !piesa) {
     return (
       <section className="panel">
         <p className="error" data-testid="error">
@@ -57,30 +83,75 @@ export default function PiesaDetaliuPage() {
       <Link to="/" className={styles.back}>
         ← Înapoi la listă
       </Link>
-      <h2
-        className={piesa.done ? styles.done : undefined}
-        data-testid="detail-title"
-      >
-        {piesa.title}
-      </h2>
-      <dl className={styles.fields}>
-        <dt>Gen muzical</dt>
-        <dd>
-          <span className={`badge badge-${clasaGen}`}>{piesa.genre}</span>
-        </dd>
-        <dt>Format audio</dt>
-        <dd>{piesa.audioFormat || "Nespecificat"}</dd>
-        <dt>Categorie</dt>
-        <dd>{piesa.category || "Uploads"}</dd>
-        <dt>Creator</dt>
-        <dd>{piesa.user || "Creator demo"}</dd>
-        <dt>Favorită</dt>
-        <dd>{piesa.isFavorite ? "Da (★)" : "Nu"}</dd>
-        <dt>Status</dt>
-        <dd>{piesa.done ? "Finalizată" : "Activ"}</dd>
-        <dt>ID</dt>
-        <dd>{piesa.id}</dd>
-      </dl>
+
+      {editare ? (
+        <>
+          <h2>Editează piesa</h2>
+          <PiesaForm
+            categorii={categorii}
+            initial={piesa}
+            onSubmit={handleSave}
+            submitLabel="Salvează"
+            resetDupaSalvare={false}
+            arataStatus
+          />
+          <button
+            type="button"
+            className={styles.cancel}
+            onClick={() => setEditare(false)}
+          >
+            Renunță
+          </button>
+        </>
+      ) : (
+        <>
+          <h2
+            className={piesa.done ? styles.done : undefined}
+            data-testid="detail-title"
+          >
+            {piesa.title}
+          </h2>
+          <dl className={styles.fields}>
+            <dt>Gen muzical</dt>
+            <dd>
+              <span className={`badge badge-${clasaGen}`}>{piesa.genre}</span>
+            </dd>
+            <dt>Format audio</dt>
+            <dd>{piesa.audioFormat}</dd>
+            <dt>Categorie</dt>
+            <dd>{piesa.categorie_nume ?? "Fără categorie"}</dd>
+            <dt>Status</dt>
+            <dd>{piesa.done ? "Finalizată" : "Activ"}</dd>
+            <dt>Creat la</dt>
+            <dd>{new Date(piesa.created_at).toLocaleString("ro-RO")}</dd>
+          </dl>
+
+          {error && (
+            <p className="error" data-testid="error">
+              {error}
+            </p>
+          )}
+
+          <div className={styles.actions}>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => setEditare(true)}
+              data-testid="detail-edit"
+            >
+              Editează
+            </button>
+            <button
+              type="button"
+              className="btn-danger"
+              onClick={handleDelete}
+              data-testid="detail-delete"
+            >
+              Șterge
+            </button>
+          </div>
+        </>
+      )}
     </section>
   );
 }

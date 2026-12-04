@@ -1,31 +1,41 @@
-import { useState } from "react";
-import { FORMATE, GENURI, TITLU_MAX } from "../constants.js";
+﻿import { useState } from "react";
+import { FORMATE, GENURI } from "../constants.js";
 import styles from "./PiesaForm.module.css";
 
-export default function PiesaForm({ onAdd }) {
-  const [title, setTitle] = useState("");
-  const [genre, setGenre] = useState("Electronic");
-  const [audioFormat, setAudioFormat] = useState("MP3");
+const TITLU_MAX = 100;
+const GOL = {
+  title: "",
+  genre: "Electronic",
+  audioFormat: "MP3",
+  categorie_id: null,
+  done: false
+};
+
+export default function PiesaForm({
+  categorii = [],
+  initial = GOL,
+  onSubmit,
+  submitLabel = "Adaugă",
+  resetDupaSalvare = true,
+  arataStatus = false
+}) {
+  const [title, setTitle] = useState(initial.title ?? "");
+  const [genre, setGenre] = useState(initial.genre ?? "Electronic");
+  const [audioFormat, setAudioFormat] = useState(initial.audioFormat ?? "MP3");
+  const [categorieId, setCategorieId] = useState(initial.categorie_id ?? null);
+  const [done, setDone] = useState(Boolean(initial.done));
   const [eroare, setEroare] = useState("");
   const [trimite, setTrimite] = useState(false);
 
   function valideaza() {
-    const titluCurat = title.trim();
-    if (titluCurat === "") {
-      return "Titlul piesei este obligatoriu.";
-    }
-    if (titluCurat.length > TITLU_MAX) {
-      return `Titlul are maximum ${TITLU_MAX} de caractere.`;
-    }
-    if (!GENURI.includes(genre)) {
-      return "Selectează un gen muzical valid.";
-    }
+    const t = title.trim();
+    if (t === "") return "Titlul este obligatoriu.";
+    if (t.length > TITLU_MAX) return `Titlul are maximum ${TITLU_MAX} de caractere.`;
     return "";
   }
 
   async function handleSubmit(e) {
     e.preventDefault();
-
     const mesaj = valideaza();
     if (mesaj) {
       setEroare(mesaj);
@@ -34,20 +44,21 @@ export default function PiesaForm({ onAdd }) {
 
     setEroare("");
     setTrimite(true);
-
     try {
-      await onAdd({
+      await onSubmit({
         title: title.trim(),
-        done: false,
-        isFavorite: false,
         genre,
-        category: "Uploads",
-        user: "Creator demo",
-        audioFormat
+        audioFormat,
+        categorie_id: categorieId,
+        done
       });
-      setTitle("");
-      setGenre("Electronic");
-      setAudioFormat("MP3");
+      if (resetDupaSalvare) {
+        setTitle(GOL.title);
+        setGenre(GOL.genre);
+        setAudioFormat(GOL.audioFormat);
+        setCategorieId(GOL.categorie_id);
+        setDone(GOL.done);
+      }
     } catch (err) {
       setEroare(err.message);
     } finally {
@@ -56,12 +67,7 @@ export default function PiesaForm({ onAdd }) {
   }
 
   return (
-    <form
-      className={styles.form}
-      onSubmit={handleSubmit}
-      noValidate
-      data-testid="form"
-    >
+    <form className={styles.form} onSubmit={handleSubmit} noValidate data-testid="form">
       <label>
         Titlu
         <input
@@ -97,13 +103,43 @@ export default function PiesaForm({ onAdd }) {
           onChange={(e) => setAudioFormat(e.target.value)}
           data-testid="form-audioFormat"
         >
-          {FORMATE.map((fmt) => (
-            <option key={fmt} value={fmt}>
-              {fmt}
+          {FORMATE.map((f) => (
+            <option key={f} value={f}>
+              {f}
             </option>
           ))}
         </select>
       </label>
+
+      <label>
+        Categorie
+        <select
+          value={categorieId ?? ""}
+          onChange={(e) =>
+            setCategorieId(e.target.value === "" ? null : Number(e.target.value))
+          }
+          data-testid="form-categorie_id"
+        >
+          <option value="">Fără categorie</option>
+          {categorii.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.nume}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      {arataStatus && (
+        <label className={styles.checkbox}>
+          <input
+            type="checkbox"
+            checked={done}
+            onChange={(e) => setDone(e.target.checked)}
+            data-testid="form-done"
+          />
+          Finalizată
+        </label>
+      )}
 
       {eroare && (
         <p className="error" data-testid="form-error">
@@ -111,13 +147,8 @@ export default function PiesaForm({ onAdd }) {
         </p>
       )}
 
-      <button
-        type="submit"
-        className="btn"
-        disabled={trimite}
-        data-testid="form-submit"
-      >
-        {trimite ? "Se salvează..." : "Adaugă piesa"}
+      <button type="submit" className="btn" disabled={trimite} data-testid="form-submit">
+        {trimite ? "Se salvează..." : submitLabel}
       </button>
     </form>
   );

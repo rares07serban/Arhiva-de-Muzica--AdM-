@@ -44,3 +44,6 @@ export function deletePiesa(id) {
     method: "DELETE"
   });
 }
+export function fetchCategorii() {
+  return request("/categorii");
+}
