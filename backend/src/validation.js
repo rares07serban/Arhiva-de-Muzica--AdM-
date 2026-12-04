@@ -54,24 +54,14 @@ export function valideazaPiesa(body, { partial = false } = {}) {
     date.isFavorite = false;
   }
 
-  if (body.category !== undefined) {
-    if (typeof body.category !== "string" || body.category.trim() === "") {
-      erori.push("category trebuie să fie un text nevid");
+  // null sau lipsă înseamnă fără categorie
+  if (!partial || body.categorie_id !== undefined) {
+    const c = body.categorie_id ?? null;
+    if (c !== null && (!Number.isInteger(c) || c <= 0)) {
+      erori.push("categorie_id trebuie să fie un id valid sau null");
     } else {
-      date.category = body.category.trim();
+      date.categorie_id = c;
     }
-  } else if (!partial) {
-    date.category = "Uploads";
-  }
-
-  if (body.user !== undefined) {
-    if (typeof body.user !== "string" || body.user.trim() === "") {
-      erori.push("user trebuie să fie un text nevid");
-    } else {
-      date.user = body.user.trim();
-    }
-  } else if (!partial) {
-    date.user = "Creator demo";
   }
 
   return { erori, date };
