@@ -1,6 +1,3 @@
-/* Stiluri globale: variabile, elemente de bază, clase comune.
-   Stilurile de componentă stau în fișiere *.module.css */
-
 * {
   box-sizing: border-box;
 }
