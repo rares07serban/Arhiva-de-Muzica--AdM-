@@ -1,5 +1,4 @@
-﻿[System.IO.File]::WriteAllText("$PWD\backend\src\routes\piese.js", @'
-import { Router } from "express";
+﻿import { Router } from "express";
 import { pool } from "../db.js";
 import { parseId, valideazaPiesa } from "../validation.js";
 
@@ -118,4 +117,3 @@ router.delete("/:id", async (req, res) => {
 });
 
 export default router;
-'@)
