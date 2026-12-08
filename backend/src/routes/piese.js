@@ -1,16 +1,10 @@
-﻿import { Router } from "express";
+﻿[System.IO.File]::WriteAllText("$PWD\backend\src\routes\piese.js", @'
+import { Router } from "express";
 import { pool } from "../db.js";
 import { parseId, valideazaPiesa } from "../validation.js";
 
 const router = Router();
 const DEMO_USER_ID = 1;
-
-const SELECT_PIESA = `
-  SELECT p.id, p.title, p.done, p.isFavorite, p.genre, p.audioFormat,
-         p.categorie_id, c.nume AS categorie_nume, p.created_at
-  FROM piese p
-  LEFT JOIN categorii c ON c.id = p.categorie_id
-`;
 
 function mapPiesa(row) {
   return {
@@ -22,7 +16,7 @@ function mapPiesa(row) {
 
 async function getPiesa(id, userId) {
   const [rows] = await pool.query(
-    `${SELECT_PIESA} WHERE p.id = ? AND p.user_id = ?`,
+    "SELECT p.id, p.title, p.done, p.isFavorite, p.genre, p.audioFormat, p.categorie_id, c.nume AS categorie_nume, p.created_at FROM piese p LEFT JOIN categorii c ON c.id = p.categorie_id WHERE p.id = ? AND p.user_id = ?",
     [id, userId]
   );
   return rows.length ? mapPiesa(rows[0]) : null;
@@ -45,7 +39,7 @@ async function loadPiesa(req, res) {
 // GET /piese
 router.get("/", async (req, res) => {
   const [rows] = await pool.query(
-    `${SELECT_PIESA} WHERE p.user_id = ? ORDER BY p.done ASC, p.created_at DESC, p.id DESC`,
+    "SELECT p.id, p.title, p.done, p.isFavorite, p.genre, p.audioFormat, p.categorie_id, c.nume AS categorie_nume, p.created_at FROM piese p LEFT JOIN categorii c ON c.id = p.categorie_id WHERE p.user_id = ? ORDER BY p.done ASC, p.created_at DESC, p.id DESC",
     [DEMO_USER_ID]
   );
   res.json(rows.map(mapPiesa));
@@ -65,8 +59,7 @@ router.post("/", async (req, res) => {
   }
 
   const [result] = await pool.query(
-    `INSERT INTO piese (user_id, categorie_id, title, done, isFavorite, genre, audioFormat)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    "INSERT INTO piese (user_id, categorie_id, title, done, isFavorite, genre, audioFormat) VALUES (?, ?, ?, ?, ?, ?, ?)",
     [
       DEMO_USER_ID,
       date.categorie_id,
@@ -91,15 +84,22 @@ router.patch("/:id", async (req, res) => {
     return res.status(400).json({ error: erori.join("; ") });
   }
 
-  const coloane = Object.keys(date);
-  if (coloane.length === 0) {
+  if (Object.keys(date).length === 0) {
     return res.status(400).json({ error: "Nimic de actualizat" });
   }
 
-  const set = coloane.map((col) => `${col} = ?`).join(", ");
   await pool.query(
-    `UPDATE piese SET ${set} WHERE id = ? AND user_id = ?`,
-    [...coloane.map((col) => date[col]), piesa.id, DEMO_USER_ID]
+    "UPDATE piese SET title = ?, genre = ?, audioFormat = ?, categorie_id = ?, done = ?, isFavorite = ? WHERE id = ? AND user_id = ?",
+    [
+      date.title ?? piesa.title,
+      date.genre ?? piesa.genre,
+      date.audioFormat ?? piesa.audioFormat,
+      date.categorie_id !== undefined ? date.categorie_id : piesa.categorie_id,
+      date.done ?? piesa.done,
+      date.isFavorite ?? piesa.isFavorite,
+      piesa.id,
+      DEMO_USER_ID
+    ]
   );
 
   res.json(await getPiesa(piesa.id, DEMO_USER_ID));
@@ -118,3 +118,4 @@ router.delete("/:id", async (req, res) => {
 });
 
 export default router;
+'@)
