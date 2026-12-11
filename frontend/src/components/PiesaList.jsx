@@ -11,7 +11,7 @@ export default function PiesaList({ piese, onToggle, onDelete }) {
   }
 
   return (
-    <ul className={styles.list}>
+    <ul className={styles.list} data-testid="list">
       {piese.map((piesa) => (
         <PiesaCard
           key={piesa.id}
