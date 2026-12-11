@@ -77,6 +77,25 @@ MariaDB runs in Docker. Data lives in three tables (`users`, `categorii`, `piese
 with foreign keys, parameterized queries and a `LEFT JOIN` that brings the category
 name with every track. Editing is done on the detail page.
 
+## Stage 11: authentication
+Register and login with hashed passwords (`bcryptjs`) and JWT. Every track belongs
+to a user, and `user_id` always comes from the verified token (`req.user.id`), never
+from the request body. Demo accounts: `ana@arhiva.local` and `bogdan@arhiva.local`,
+password `parola123`.
+
+## Status
+- [x] Stage 1: static mockup
+- [x] Stage 2: data logic in JavaScript
+- [x] Stage 3: Vite and React project
+- [x] Stage 4: components rendered from data
+- [x] Stage 5: local state and events
+- [x] Stage 6: data from a mock API
+- [x] Stage 7: form and validation
+- [x] Stage 8: routing and detail page
+- [x] Stage 9: own backend with Express
+- [x] Stage 10: MariaDB and full CRUD
+- [x] Stage 11: authentication with JWT
+
 ## How to run
 ```bash
 cp .env.example .env
@@ -84,24 +103,3 @@ cp backend/.env.example backend/.env
 docker compose up -d
 cd backend && npm install && npm run dev   # terminal 1, port 3001
 cd frontend && npm install && npm run dev  # terminal 2, port 5173
-
-## Status
-[x] Stage 1: static mockup
-
-[x] Stage 2: data logic in JavaScript
-
-[x] Stage 3: Vite and React project
-
-[x] Stage 4: components rendered from data
-
-[x] Stage 5: local state and events
-
-[x] Stage 6: data from a mock API
-
-[x] Stage 7: form and validation
-
-[x] Stage 8: routing and detail page
-
-[x] Stage 9: own backend with Express
-
-[x] Stage 10: MariaDB and full CRUD

@@ -1,4 +1,4 @@
-﻿-- Schema Arhiva de Muzică, Etapa 10
+-- Schema Arhiva de Muzică, Etapa 11
 SET NAMES utf8mb4;
 
 CREATE DATABASE IF NOT EXISTS arhiva_muzica
@@ -41,14 +41,18 @@ CREATE TABLE piese (
   INDEX idx_piese_user (user_id)
 );
 
--- Date inițiale
+-- Categorii inițiale
 INSERT INTO categorii (nume) VALUES ('Uploads'), ('Playlists'), ('Saved Tracks');
 
-INSERT INTO users (id, nume, email, parola_hash)
-VALUES (1, 'Creator Demo', 'demo@arhiva.local', 'not-set-until-s11');
+-- Utilizatori demo (parola pentru amândoi este: parola123)
+INSERT INTO users (id, nume, email, parola_hash) VALUES
+  (1, 'Ana Demo', 'ana@arhiva.local', '$2b$10$HFA5AEE1YiIQ3gqqta6b9.yxY9arLAxWj9EVfMuje3PeDMuipcoEC'),
+  (2, 'Bogdan Demo', 'bogdan@arhiva.local', '$2b$10$HFA5AEE1YiIQ3gqqta6b9.yxY9arLAxWj9EVfMuje3PeDMuipcoEC');
 
+-- Piese separate pe utilizatori (1-3 pentru Ana, 4-5 pentru Bogdan)
 INSERT INTO piese (user_id, categorie_id, title, done, isFavorite, genre, audioFormat) VALUES
   (1, 1, 'Back From Eternity', FALSE, TRUE, 'Electronic', 'MP3'),
   (1, 2, 'Eleven', TRUE, FALSE, 'Ambient', 'WAV'),
   (1, 3, 'Pet', FALSE, FALSE, 'Rock', 'FLAC'),
-  (1, NULL, 'Piesă fără categorie', FALSE, FALSE, 'Jazz', 'MP3');
+  (2, 1, 'Midnight Echoes', FALSE, TRUE, 'Hip-Hop', 'MP3'),
+  (2, NULL, 'Solaris Dub', FALSE, FALSE, 'Jazz', 'FLAC');

@@ -1,9 +1,11 @@
-﻿import { Router } from "express";
+import { Router } from "express";
 import { pool } from "../db.js";
 import { parseId, valideazaPiesa } from "../validation.js";
 
 const router = Router();
-const DEMO_USER_ID = 1;
+
+// Regula de proprietate: fiecare interogare filtrează după req.user.id (din token),
+// niciodată după un identificator trimis de client.
 
 function mapPiesa(row) {
   return {
@@ -27,7 +29,7 @@ async function loadPiesa(req, res) {
     res.status(400).json({ error: "Id invalid" });
     return null;
   }
-  const piesa = await getPiesa(id, DEMO_USER_ID);
+  const piesa = await getPiesa(id, req.user.id);
   if (!piesa) {
     res.status(404).json({ error: "Piesa nu există" });
     return null;
@@ -39,7 +41,7 @@ async function loadPiesa(req, res) {
 router.get("/", async (req, res) => {
   const [rows] = await pool.query(
     "SELECT p.id, p.title, p.done, p.isFavorite, p.genre, p.audioFormat, p.categorie_id, c.nume AS categorie_nume, p.created_at FROM piese p LEFT JOIN categorii c ON c.id = p.categorie_id WHERE p.user_id = ? ORDER BY p.done ASC, p.created_at DESC, p.id DESC",
-    [DEMO_USER_ID]
+    [req.user.id]
   );
   res.json(rows.map(mapPiesa));
 });
@@ -60,7 +62,7 @@ router.post("/", async (req, res) => {
   const [result] = await pool.query(
     "INSERT INTO piese (user_id, categorie_id, title, done, isFavorite, genre, audioFormat) VALUES (?, ?, ?, ?, ?, ?, ?)",
     [
-      DEMO_USER_ID,
+      req.user.id,
       date.categorie_id,
       date.title,
       date.done,
@@ -70,7 +72,7 @@ router.post("/", async (req, res) => {
     ]
   );
 
-  res.status(201).json(await getPiesa(result.insertId, DEMO_USER_ID));
+  res.status(201).json(await getPiesa(result.insertId, req.user.id));
 });
 
 // PATCH /piese/:id
@@ -97,11 +99,11 @@ router.patch("/:id", async (req, res) => {
       date.done ?? piesa.done,
       date.isFavorite ?? piesa.isFavorite,
       piesa.id,
-      DEMO_USER_ID
+      req.user.id
     ]
   );
 
-  res.json(await getPiesa(piesa.id, DEMO_USER_ID));
+  res.json(await getPiesa(piesa.id, req.user.id));
 });
 
 // DELETE /piese/:id
@@ -111,7 +113,7 @@ router.delete("/:id", async (req, res) => {
 
   await pool.query("DELETE FROM piese WHERE id = ? AND user_id = ?", [
     piesa.id,
-    DEMO_USER_ID
+    req.user.id
   ]);
   res.status(204).end();
 });

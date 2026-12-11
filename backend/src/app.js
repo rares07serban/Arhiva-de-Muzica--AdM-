@@ -2,6 +2,8 @@
 import cors from "cors";
 import pieseRouter from "./routes/piese.js";
 import categoriiRouter from "./routes/categorii.js";
+import authRouter from "./routes/auth.js";
+import { requireAuth } from "./middleware/auth.js";
 
 const app = express();
 
@@ -12,7 +14,10 @@ app.get("/health", (req, res) => {
   res.json({ status: "ok" });
 });
 
-app.use("/piese", pieseRouter);
+app.use("/auth", authRouter);
+
+// Tot ce e sub /piese cere un token JWT valid
+app.use("/piese", requireAuth, pieseRouter);
 app.use("/categorii", categoriiRouter);
 
 app.use((req, res) => {

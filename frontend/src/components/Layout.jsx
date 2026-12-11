@@ -1,24 +1,18 @@
-import { useState } from "react";
-import { NavLink, Outlet } from "react-router-dom";
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { useAuth } from "../auth/AuthContext.jsx";
 import styles from "./Layout.module.css";
-
-function temaInitiala() {
-  return window.matchMedia("(prefers-color-scheme: dark)").matches
-    ? "dark"
-    : "light";
-}
 
 function navClass({ isActive }) {
   return isActive ? `${styles.link} ${styles.active}` : styles.link;
 }
 
 export default function Layout() {
-  const [tema, setTema] = useState(temaInitiala);
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
 
-  function handleTema() {
-    const noua = tema === "dark" ? "light" : "dark";
-    setTema(noua);
-    document.documentElement.dataset.theme = noua;
+  function handleLogout() {
+    logout();
+    navigate("/login");
   }
 
   return (
@@ -26,24 +20,39 @@ export default function Layout() {
       <header className={styles.header}>
         <div className={styles.inner}>
           <span className={styles.logo}>Arhiva de Muzică</span>
-          <div className={styles.actions}>
-            <nav className={styles.nav} data-testid="nav">
+          <nav className={styles.nav} data-testid="nav">
+            {user && (
               <NavLink to="/" end className={navClass}>
                 Piese
               </NavLink>
-              <NavLink to="/despre" className={navClass}>
-                Despre
-              </NavLink>
-            </nav>
-            <button
-              type="button"
-              className={styles.themeToggle}
-              onClick={handleTema}
-              aria-pressed={tema === "dark"}
-            >
-              {tema === "dark" ? "Mod luminos" : "Mod întunecat"}
-            </button>
-          </div>
+            )}
+            <NavLink to="/despre" className={navClass}>
+              Despre
+            </NavLink>
+
+            {user ? (
+              <>
+                <span className={styles.user}>{user.nume}</span>
+                <button
+                  type="button"
+                  className={styles.logout}
+                  onClick={handleLogout}
+                  data-testid="logout"
+                >
+                  Ieșire
+                </button>
+              </>
+            ) : (
+              <>
+                <NavLink to="/login" className={navClass}>
+                  Autentificare
+                </NavLink>
+                <NavLink to="/register" className={navClass}>
+                  Cont nou
+                </NavLink>
+              </>
+            )}
+          </nav>
         </div>
       </header>
 
@@ -51,9 +60,7 @@ export default function Layout() {
         <Outlet />
       </main>
 
-      <footer className={styles.footer}>
-        Arhiva de Muzică · Proiect Tehnologii Web
-      </footer>
+      <footer className={styles.footer}>Proiect Tehnologii Web — Arhiva de Muzică</footer>
     </>
   );
 }
